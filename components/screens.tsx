@@ -1,4 +1,4 @@
-﻿import { Suspense } from "react";
+import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
 import Office from "@/components/office";
@@ -14,16 +14,16 @@ export function WorkspaceFallback() {
 export async function OfficeScreen({ section }: { section: string }) {
   await connection();
   const token = (await cookies()).get(sessionName)?.value;
-  if (!staffAllowed(token)) return <SignIn />;
-  return <Office key={section} section={section} data={snapshot()} today={new Date().toISOString()} signedIn={Boolean(token)} />;
+  if (!(await staffAllowed(token))) return <SignIn />;
+  return <Office key={section} section={section} data={await snapshot()} today={new Date().toISOString()} signedIn={Boolean(token)} />;
 }
 
 async function CounterScreen({ searchParams }: { searchParams: Promise<{ mode?: string }> }) {
   await connection();
   const token = (await cookies()).get(sessionName)?.value;
-  if (!staffAllowed(token)) return <SignIn />;
+  if (!(await staffAllowed(token))) return <SignIn />;
   const { mode } = await searchParams;
-  return <Counter key={mode} data={snapshot()} challan={mode === "challan"} />;
+  return <Counter key={mode} data={await snapshot()} challan={mode === "challan"} />;
 }
 
 export function Register({ searchParams }: { searchParams: Promise<{ mode?: string }> }) {

@@ -1,4 +1,4 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { catalog, InputError, mutate, snapshot } from "@/lib/database";
 import { endSession, sessionAge, sessionName, staffAllowed, startSession } from "@/lib/staff";
 import type { Entry } from "@/lib/commerce";
@@ -7,10 +7,10 @@ function response(data: unknown, status = 200) {
   return NextResponse.json(data, { status, headers: { "Cache-Control": "private, no-store" } });
 }
 
-export function GET(request: NextRequest) {
-  if (request.nextUrl.searchParams.get("scope") === "shop") return response(catalog());
-  if (!staffAllowed(request.cookies.get(sessionName)?.value)) return response({ error: "Sign in to access the workspace." }, 401);
-  return response(snapshot());
+export async function GET(request: NextRequest) {
+  if (request.nextUrl.searchParams.get("scope") === "shop") return response(await catalog());
+  if (!(await staffAllowed(request.cookies.get(sessionName)?.value))) return response({ error: "Sign in to access the workspace." }, 401);
+  return response(await snapshot());
 }
 
 export async function POST(request: NextRequest) {
@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
     if (!input || typeof input !== "object" || Array.isArray(input)) return response({ error: "Invalid request." }, 400);
     const action = input.action;
     if (action === "login") {
-      const next = typeof input.password === "string" ? startSession(input.password) : null;
+      const next = typeof input.password === "string" ? await startSession(input.password) : null;
       if (!next) return response({ error: "Sign-in failed. Check the password and try again shortly." }, 401);
       const result = response({ ok: true });
       result.cookies.set(sessionName, next, { httpOnly: true, sameSite: "strict", path: "/", maxAge: sessionAge,
@@ -39,17 +39,17 @@ export async function POST(request: NextRequest) {
       return result;
     }
     if (action === "logout") {
-      endSession(token);
+      await endSession(token);
       const result = response({ ok: true });
       result.cookies.delete(sessionName);
       return result;
     }
     if (action === "checkout" || action === "enquiry") {
-      const entry = mutate(input, action) as Entry;
+      const entry = await mutate(input, action) as Entry;
       return response({ id: entry.id, total: entry.total });
     }
-    if (!staffAllowed(token)) return response({ error: "Sign in to access the workspace." }, 401);
-    return response(mutate(input, action));
+    if (!(await staffAllowed(token))) return response({ error: "Sign in to access the workspace." }, 401);
+    return response(await mutate(input, action));
   } catch (error) {
     if (error instanceof InputError || error instanceof SyntaxError) {
       return response({ error: error instanceof InputError ? error.message : "Invalid JSON." }, 400);

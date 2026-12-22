@@ -1,4 +1,4 @@
-﻿import { Suspense } from "react";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import Shop from "@/components/shop";
@@ -11,7 +11,7 @@ async function Content({ params, searchParams }: Props) {
   await connection();
   const [{ section = [] }, { item }] = await Promise.all([params, searchParams]);
   if (section.length > 1 || (section[0] && !["cart", "enquiry"].includes(section[0]))) notFound();
-  return <Shop key={section[0] || "shop"} items={catalog()} section={section[0] || ""} itemId={typeof item === "string" ? item : ""} />;
+  return <Shop key={section[0] || "shop"} items={await catalog()} section={section[0] || ""} itemId={typeof item === "string" ? item : ""} />;
 }
 
 export default function ShopPage(props: Props) {

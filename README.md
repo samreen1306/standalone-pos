@@ -1,6 +1,6 @@
 ﻿# Ledger & Loom
 
-A self-hosted point of sale, staff workspace, and ecommerce shop. All three share the same SQLite catalog and stock counts.
+A self-hosted point of sale, staff workspace, and ecommerce shop. All three share the same Postgres catalog and stock counts.
 
 ## Run locally
 
@@ -17,12 +17,12 @@ The local development workspace opens without a password when no password is con
 
 ## Hosting and data
 
-Run npm run build and npm start on a Node.js host with a persistent, writable disk. Set these environment variables before starting the app:
+Deploy to Vercel (or run npm run build and npm start on any Node.js host). Set these environment variables before starting the app:
 
 | Variable | Setting |
 | --- | --- |
 | PANTRY_STAFF_PASSWORD | Staff workspace password. Required for staff sign-in in production. |
-| PANTRY_DB | Path to the database. Defaults to .data/pantry.sqlite. |
+| PANTRY_DATABASE_URL | Postgres connection string (for Supabase, the transaction pooler URL on port 6543). Required. Tables are created in a private `pantry` schema on first use. |
 | PANTRY_SEED | Set to 0 before opening a new database to start without sample data. |
 | PANTRY_ORIGIN | Canonical HTTPS origin if it differs from the origin Next.js sees behind a proxy. |
 
