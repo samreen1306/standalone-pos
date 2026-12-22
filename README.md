@@ -1,36 +1,35 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+﻿# Ledger & Loom
 
-## Getting Started
+A self-hosted point of sale, staff workspace, and ecommerce shop. All three share the same SQLite catalog and stock counts.
 
-First, run the development server:
+## Run locally
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Use Node.js 24 or later.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+    npm ci
+    npm run dev -- --hostname 127.0.0.1
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- Open [the dashboard](http://127.0.0.1:3000/) for sales, orders, stock, and receivables.
+- Open [the register](http://127.0.0.1:3000/pos) for billing and printable receipts.
+- Open [the shop](http://127.0.0.1:3000/shop) for the catalog, cart, checkout, and bulk enquiries.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The local development workspace opens without a password when no password is configured. It creates sample products and transactions the first time it opens a database.
 
-## Learn More
+## Hosting and data
 
-To learn more about Next.js, take a look at the following resources:
+Run npm run build and npm start on a Node.js host with a persistent, writable disk. Set these environment variables before starting the app:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Variable | Setting |
+| --- | --- |
+| PANTRY_STAFF_PASSWORD | Staff workspace password. Required for staff sign-in in production. |
+| PANTRY_DB | Path to the database. Defaults to .data/pantry.sqlite. |
+| PANTRY_SEED | Set to 0 before opening a new database to start without sample data. |
+| PANTRY_ORIGIN | Canonical HTTPS origin if it differs from the origin Next.js sees behind a proxy. |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The register records cash, UPI, card, and credit tenders. The shop accepts cash or UPI on delivery. Payment collection happens outside the app.
 
-## Deploy on Vercel
+The app reserves stock when a web order or delivery challan is created, and releases it on cancellation. Invoicing a dispatched order or challan reuses the reserved stock and the original transaction prices.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Tally export
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The Tally export screen downloads sales vouchers as XML and sales records as CSV. The XML uses the Accounting Voucher View. In your Tally company, match the ledger names Sales, Cash, UPI Clearing, Card Clearing, Output GST, Delivery Charges, Round Off, and any credit customer referenced by the selected vouchers. The XML contains sales vouchers. Use the CSV for the app's current payment statuses. [Tally voucher format](https://help.tallysolutions.com/sample-xml/)
